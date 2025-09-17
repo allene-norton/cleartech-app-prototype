@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Check Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1a202c;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .toggle-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: #4f46e5;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .toggle-btn:not(.active) {
+            background: white;
+            color: #4f46e5;
+            border: 2px solid #4f46e5;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-section h3 {
+            color: #1a202c;
+            font-size: 24px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #374151;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 14px 18px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            border-color: #4f46e5;
+            background: #f0f4ff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #4f46e5;
+        }
+
+        .upload-zone {
+            border: 3px dashed #d1d5db;
+            border-radius: 16px;
+            padding: 60px 30px;
+            text-align: center;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone:hover {
+            border-color: #4f46e5;
+            background: #f0f4ff;
+        }
+
+        .upload-zone.dragover {
+            border-color: #4f46e5;
+            background: #e0e7ff;
+        }
+
+        .status-options {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .status-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-cleared {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-denied {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .client-letter {
+            background: white;
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .letterhead {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 4px solid #4f46e5;
+        }
+
+        .letterhead h2 {
+            color: #4f46e5;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .document-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .document-card {
+            background: #f9fafb;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+        }
+
+        .form-info {
+            background: #eff6ff;
+            border-left: 5px solid #4f46e5;
+            padding: 20px;
+            margin-bottom: 24px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .main-content {
+                padding: 25px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .status-options {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Background Check Management System</h1>
+            <p>Streamlined verification for tenants, employment, and nonprofit applications</p>
+        </div>
+
+        <div class="view-toggle">
+            <button class="toggle-btn active" id="admin-toggle">Admin Interface (/internal)</button>
+            <button class="toggle-btn" id="client-toggle">Client Portal View</button>
+        </div>
+
+        <!-- Admin Interface -->
+        <div class="main-content" id="admin-view">
+            <div class="form-section">
+                <h3>Configuration</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="client-select">Select Client</label>
+                        <select id="client-select">
+                            <option value="">Choose a client...</option>
+                            <option value="client1">ABC Property Management</option>
+                            <option value="client2">TechStart Solutions Inc.</option>
+                            <option value="client3">Community Care Nonprofit</option>
+                            <option value="client4">Metro Housing Authority</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="form-type">Form Type</label>
+                        <select id="form-type">
+                            <option value="">Choose form type...</option>
+                            <option value="tenant">Tenant Screening</option>
+                            <option value="employment">Employment Verification</option>
+                            <option value="nonprofit">Nonprofit Volunteer</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-info hidden" id="form-info">
+                    <h4 style="color: #4f46e5; margin-bottom: 10px;">Form Information</h4>
+                    <p id="form-description">Select a form type to see details</p>
+                </div>
+            </div>
+
+            <div class="form-section hidden" id="identification-section">
+                <h3>Applicant Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="first-name">First Name</label>
+                        <input type="text" id="first-name" placeholder="Enter first name">
+                    </div>
+                    <div class="form-group">
+                        <label for="last-name">Last Name</label>
+                        <input type="text" id="last-name" placeholder="Enter last name">
+                    </div>
+                    <div class="form-group">
+                        <label for="street-address">Street Address</label>
+                        <input type="text" id="street-address" placeholder="Enter street address">
+                    </div>
+                    <div class="form-group">
+                        <label for="street-address-2">Address Line 2</label>
+                        <input type="text" id="street-address-2" placeholder="Apt, Suite, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" placeholder="Enter city">
+                    </div>
+                    <div class="form-group">
+                        <label for="state">State / Province</label>
+                        <input type="text" id="state" placeholder="Enter state">
+                    </div>
+                    <div class="form-group">
+                        <label for="postal-code">Postal Code</label>
+                        <input type="text" id="postal-code" placeholder="Enter postal code">
+                    </div>
+                    <div class="form-group">
+                        <label for="birthdate">Birth Date</label>
+                        <input type="date" id="birthdate">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section hidden" id="background-checks-section">
+                <h3>Background Check Options</h3>
+                <div class="checkbox-grid" id="background-options">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div class="form-section hidden" id="status-section">
+                <h3>Status & Notes</h3>
+                <div class="form-group">
+                    <label>Application Status</label>
+                    <div class="status-options">
+                        <div class="status-option">
+                            <input type="radio" name="status" value="cleared" id="status-cleared">
+                            <label for="status-cleared" class="status-badge status-cleared">Cleared</label>
+                        </div>
+                        <div class="status-option">
+                            <input type="radio" name="status" value="pending" id="status-pending" checked>
+                            <label for="status-pending" class="status-badge status-pending">Pending</label>
+                        </div>
+                        <div class="status-option">
+                            <input type="radio" name="status" value="denied" id="status-denied">
+                            <label for="status-denied" class="status-badge status-denied">Denied</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 24px;">
+                    <label for="memo">Memo / Notes</label>
+                    <textarea id="memo" rows="4" placeholder="Add any additional notes or comments..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-section hidden" id="upload-section">
+                <h3>Upload Background Report</h3>
+                <div class="upload-zone" id="upload-zone">
+                    <div style="font-size: 48px; margin-bottom: 20px;">📄</div>
+                    <div style="font-size: 18px; color: #6b7280; margin-bottom: 12px;">Click to upload or drag & drop</div>
+                    <div style="font-size: 14px; color: #9ca3af;">PDF files only</div>
+                    <input type="file" id="file-input" accept=".pdf" style="display: none;">
+                </div>
+                <div id="uploaded-files"></div>
+            </div>
+
+            <div class="action-buttons hidden" id="admin-actions">
+                <button class="btn btn-secondary" id="save-btn">Save Draft</button>
+                <button class="btn btn-primary" id="generate-btn">Generate Report</button>
+            </div>
+        </div>
+
+        <!-- Client View -->
+        <div class="main-content hidden" id="client-view">
+            <div class="client-letter">
+                <div class="letterhead">
+                    <h2>ClearTech Background Services</h2>
+                    <p style="font-size: 18px; color: #6b7280;">Professional Background Verification Services</p>
+                </div>
+                
+                <div style="font-size: 18px; line-height: 1.8; color: #1f2937;">
+                    <p><strong>Date:</strong> <span id="report-date">September 17, 2025</span></p>
+                    <p><strong>Client:</strong> <span id="client-name">ABC Property Management</span></p>
+                    <p><strong>Applicant:</strong> <span id="applicant-name">John Smith</span></p>
+                    <p><strong>Type:</strong> <span id="app-type">Tenant Screening</span></p>
+                    
+                    <p style="margin: 30px 0;">Dear <span id="client-name-letter">ABC Property Management</span>,</p>
+                    
+                    <p style="margin-bottom: 20px;">We have completed the requested background verification for the above-mentioned applicant. This comprehensive report includes all requested screening components and has been prepared in accordance with applicable federal and state regulations.</p>
+                    
+                    <p style="margin: 25px 0;"><strong>Verification Status:</strong> <span class="status-badge status-cleared">Cleared</span></p>
+                    
+                    <p style="margin-bottom: 15px;">The background check included the following components:</p>
+                    <ul style="margin: 20px 0 25px 30px; color: #374151;">
+                        <li style="margin-bottom: 8px;">Illinois Sex Offender Registry Search</li>
+                        <li style="margin-bottom: 8px;">Child Murder and Violent Registry Check</li>
+                        <li style="margin-bottom: 8px;">Chicago Police Arrests Record</li>
+                        <li style="margin-bottom: 8px;">Criminal History Records (Illinois & FBI)</li>
+                    </ul>
+                    
+                    <p>All findings have been documented with complete transparency and accuracy. No adverse information was found that would affect the applicant's suitability.</p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Supporting Documents</h3>
+                <div class="document-section">
+                    <div class="document-card">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📋</div>
+                        <h4 style="margin-bottom: 12px;">Application Form</h4>
+                        <p style="color: #6b7280; margin-bottom: 20px;">Completed background check application</p>
+                        <button class="btn btn-secondary">View Document</button>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📄</div>
+                        <h4 style="margin-bottom: 12px;">Background Report</h4>
+                        <p style="color: #6b7280; margin-bottom: 20px;">Comprehensive verification report</p>
+                        <button class="btn btn-secondary">View Report</button>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div style="font-size: 48px; margin-bottom: 20px;">✍️</div>
+                        <h4 style="margin-bottom: 12px;">Signed Agreements</h4>
+                        <p style="color: #6b7280; margin-bottom: 20px;">Authorization documents</p>
+                        <button class="btn btn-secondary">View Agreements</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application state
+        const appState = {
+            currentView: 'admin',
+            client: '',
+            formType: '',
+            identification: {},
+            backgroundChecks: [],
+            status: 'pending',
+            memo: '',
+            uploadedFile: null
+        };
+
+        // Form configurations
+        const formConfigs = {
+            tenant: {
+                title: 'Tenant Screening',
+                description: 'Comprehensive background check for residential rental applicants',
+                checks: [
+                    'Illinois Sex Offender Registry',
+                    'Child Murder and Violent Registry',
+                    'Chicago Police Arrests',
+                    'Criminal History Records IL',
+                    'Criminal History Records FBI',
+                    'Other'
+                ]
+            },
+            employment: {
+                title: 'Employment Verification',
+                description: 'Professional background screening for job applicants',
+                checks: [
+                    'National Child Offender Registry',
+                    'Illinois Sex Offender Registry',
+                    'Child Murder and Violent Registry',
+                    'Chicago Police Arrests',
+                    'Criminal History Records IL',
+                    'Criminal History Records FBI',
+                    'Registry and System Checks',
+                    'Education Verification',
+                    'Illinois Mandated Report Training',
+                    'Other'
+                ]
+            },
+            nonprofit: {
+                title: 'Nonprofit Volunteer',
+                description: 'Background verification for volunteer positions',
+                checks: [
+                    'Illinois Sex Offender Registry',
+                    'Chicago Police Arrests',
+                    'Criminal History Records IL',
+                    'Criminal History Records FBI',
+                    'Reference Check',
+                    'Visitation Report',
+                    'Credit Report Assessment'
+                ]
+            }
+        };
+
+        // Client data
+        const clients = {
+            client1: { name: 'ABC Property Management', contact: 'Sarah Johnson' },
+            client2: { name: 'TechStart Solutions Inc.', contact: 'Mike Chen' },
+            client3: { name: 'Community Care Nonprofit', contact: 'Lisa Rodriguez' },
+            client4: { name: 'Metro Housing Authority', contact: 'James Wilson' }
+        };
+
+        // DOM Elements
+        const elements = {
+            adminToggle: document.getElementById('admin-toggle'),
+            clientToggle: document.getElementById('client-toggle'),
+            adminView: document.getElementById('admin-view'),
+            clientView: document.getElementById('client-view'),
+            clientSelect: document.getElementById('client-select'),
+            formTypeSelect: document.getElementById('form-type'),
+            formInfo: document.getElementById('form-info'),
+            formDescription: document.getElementById('form-description'),
+            identificationSection: document.getElementById('identification-section'),
+            backgroundSection: document.getElementById('background-checks-section'),
+            statusSection: document.getElementById('status-section'),
+            uploadSection: document.getElementById('upload-section'),
+            adminActions: document.getElementById('admin-actions'),
+            backgroundOptions: document.getElementById('background-options'),
+            uploadZone: document.getElementById('upload-zone'),
+            fileInput: document.getElementById('file-input'),
+            uploadedFiles: document.getElementById('uploaded-files'),
+            saveBtn: document.getElementById('save-btn'),
+            generateBtn: document.getElementById('generate-btn')
+        };
+
+        // Event handlers
+        function initializeEventListeners() {
+            // View toggle
+            elements.adminToggle.addEventListener('click', () => switchToView('admin'));
+            elements.clientToggle.addEventListener('click', () => switchToView('client'));
+            
+            // Form changes
+            elements.clientSelect.addEventListener('change', handleClientChange);
+            elements.formTypeSelect.addEventListener('change', handleFormTypeChange);
+            
+            // File upload
+            elements.uploadZone.addEventListener('click', () => elements.fileInput.click());
+            elements.fileInput.addEventListener('change', handleFileUpload);
+            
+            // Drag and drop
+            elements.uploadZone.addEventListener('dragover', handleDragOver);
+            elements.uploadZone.addEventListener('dragleave', handleDragLeave);
+            elements.uploadZone.addEventListener('drop', handleFileDrop);
+            
+            // Action buttons
+            elements.saveBtn.addEventListener('click', saveForm);
+            elements.generateBtn.addEventListener('click', generateReport);
+        }
+
+        function switchToView(view) {
+            if (view === 'admin') {
+                elements.adminView.classList.remove('hidden');
+                elements.clientView.classList.add('hidden');
+                elements.adminToggle.classList.add('active');
+                elements.clientToggle.classList.remove('active');
+            } else {
+                elements.adminView.classList.add('hidden');
+                elements.clientView.classList.remove('hidden');
+                elements.adminToggle.classList.remove('active');
+                elements.clientToggle.classList.add('active');
+            }
+            appState.currentView = view;
+        }
+
+        function handleClientChange() {
+            const selectedClient = elements.clientSelect.value;
+            if (selectedClient) {
+                appState.client = selectedClient;
+                const clientInfo = clients[selectedClient];
+                
+                // Update client view
+                document.getElementById('client-name').textContent = clientInfo.name;
+                document.getElementById('client-name-letter').textContent = clientInfo.name;
+                
+                saveAppState();
+            }
+        }
+
+        function handleFormTypeChange() {
+            const selectedType = elements.formTypeSelect.value;
+            if (selectedType) {
+                appState.formType = selectedType;
+                const config = formConfigs[selectedType];
+                
+                // Show form info
+                elements.formInfo.classList.remove('hidden');
+                elements.formDescription.textContent = config.description;
+                
+                // Update background checks
+                updateBackgroundChecks(config.checks);
+                
+                // Show form sections
+                showFormSections();
+                
+                // Update client view
+                document.getElementById('app-type').textContent = config.title;
+                
+                saveAppState();
+            }
+        }
+
+        function updateBackgroundChecks(checks) {
+            elements.backgroundOptions.innerHTML = '';
+            
+            checks.forEach((check, index) => {
+                const div = document.createElement('div');
+                div.className = 'checkbox-item';
+                div.innerHTML = `
+                    <input type="checkbox" id="check-${index}" value="${check}">
+                    <label for="check-${index}">${check}</label>
+                `;
+                
+                div.querySelector('input').addEventListener('change', updateBackgroundSelection);
+                elements.backgroundOptions.appendChild(div);
+            });
+        }
+
+        function updateBackgroundSelection() {
+            const checkboxes = elements.backgroundOptions.querySelectorAll('input[type="checkbox"]');
+            appState.backgroundChecks = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+            saveAppState();
+        }
+
+        function showFormSections() {
+            elements.identificationSection.classList.remove('hidden');
+            elements.backgroundSection.classList.remove('hidden');
+            elements.statusSection.classList.remove('hidden');
+            elements.uploadSection.classList.remove('hidden');
+            elements.adminActions.classList.remove('hidden');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            elements.uploadZone.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            elements.uploadZone.classList.remove('dragover');
+        }
+
+        function handleFileDrop(e) {
+            e.preventDefault();
+            elements.uploadZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                processFileUpload(files[0]);
+            }
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                processFileUpload(file);
+            }
+        }
+
+        function processFileUpload(file) {
+            appState.uploadedFile = {
+                name: file.name,
+                size: (file.size / 1024 / 1024).toFixed(2) + ' MB'
+            };
+            
+            elements.uploadedFiles.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 15px; padding: 20px; background: #f0fdf4; border: 2px solid #16a34a; border-radius: 10px; margin-top: 20px;">
+                    <div style="color: #16a34a; font-size: 24px;">📄</div>
+                    <div>
+                        <div style="font-weight: 600; color: #15803d;">${file.name}</div>
+                        <div style="color: #16a34a; font-size: 14px;">${appState.uploadedFile.size}</div>
+                    </div>
+                </div>
+            `;
+            
+            saveAppState();
+        }
+
+        function saveForm() {
+            // Collect form data
+            appState.identification = {
+                firstName: document.getElementById('first-name').value,
+                lastName: document.getElementById('last-name').value,
+                streetAddress: document.getElementById('street-address').value,
+                streetAddress2: document.getElementById('street-address-2').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                postalCode: document.getElementById('postal-code').value,
+                birthdate: document.getElementById('birthdate').value
+            };
+            
+            const statusRadio = document.querySelector('input[name="status"]:checked');
+            appState.status = statusRadio ? statusRadio.value : 'pending';
+            appState.memo = document.getElementById('memo').value;
+            
+            // Update client view
+            if (appState.identification.firstName && appState.identification.lastName) {
+                document.getElementById('applicant-name').textContent = 
+                    `${appState.identification.firstName} ${appState.identification.lastName}`;
+            }
+            
+            saveAppState();
+            alert('Form saved successfully!');
+        }
+
+        function generateReport() {
+            saveForm();
+            alert('Client report generated and ready for portal!');
+        }
+
+        function saveAppState() {
+            localStorage.setItem('backgroundCheckApp', JSON.stringify(appState));
+        }
+
+        function loadAppState() {
+            const saved = localStorage.getItem('backgroundCheckApp');
+            if (saved) {
+                const savedState = JSON.parse(saved);
+                Object.assign(appState, savedState);
+                
+                // Restore form state
+                if (appState.client) {
+                    elements.clientSelect.value = appState.client;
+                    handleClientChange();
+                }
+                
+                if (appState.formType) {
+                    elements.formTypeSelect.value = appState.formType;
+                    handleFormTypeChange();
+                }
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            loadAppState();
+            
+            // Auto-save every 30 seconds
+            setInterval(saveAppState, 30000);
+        });
+    </script>
+</body>
+</html>
