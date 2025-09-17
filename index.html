@@ -217,6 +217,26 @@
             color: #991b1b;
         }
 
+        .document-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .document-card {
+            background: #f9fafb;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+
+        .document-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
         .action-buttons {
             display: flex;
             gap: 16px;
@@ -279,26 +299,23 @@
             margin-bottom: 12px;
         }
 
-        .document-section {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 24px;
-        }
-
-        .document-card {
-            background: #f9fafb;
-            padding: 30px;
-            border-radius: 12px;
-            text-align: center;
-            border: 2px solid #e5e7eb;
-        }
-
         .form-info {
             background: #eff6ff;
             border-left: 5px solid #4f46e5;
             padding: 20px;
             margin-bottom: 24px;
             border-radius: 0 10px 10px 0;
+        }
+
+        .uploaded-file {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: #f0fdf4;
+            border: 2px solid #16a34a;
+            border-radius: 10px;
+            margin-top: 20px;
         }
 
         @media (max-width: 768px) {
@@ -311,6 +328,10 @@
             }
             
             .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .document-section {
                 grid-template-columns: 1fr;
             }
             
@@ -448,6 +469,42 @@
                     <input type="file" id="file-input" accept=".pdf" style="display: none;">
                 </div>
                 <div id="uploaded-files"></div>
+            </div>
+
+            <div class="form-section hidden" id="submitted-docs-section">
+                <h3>Submitted Documents</h3>
+                <p style="color: #6b7280; margin-bottom: 24px; font-size: 16px;">Documents retrieved from client portal via SDK</p>
+                
+                <div class="document-section">
+                    <div class="document-card">
+                        <div style="font-size: 48px; margin-bottom: 20px; color: #ef4444;">📑</div>
+                        <h4 style="margin-bottom: 12px; color: #1f2937;">Rental Agreement Contract</h4>
+                        <p style="color: #6b7280; margin-bottom: 16px; font-size: 14px;">Signed: September 15, 2025</p>
+                        <p style="color: #6b7280; margin-bottom: 20px;">PDF • 2.4 MB</p>
+                        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn" style="background: #3b82f6; color: white; padding: 10px 20px; font-size: 14px;" onclick="viewDocument('contract')">View PDF</button>
+                            <button class="btn btn-secondary" style="padding: 10px 20px; font-size: 14px;" onclick="downloadDocument('contract')">Download</button>
+                        </div>
+                    </div>
+                    
+                    <div class="document-card">
+                        <div style="font-size: 48px; margin-bottom: 20px; color: #10b981;">🆔</div>
+                        <h4 style="margin-bottom: 12px; color: #1f2937;">Driver's License</h4>
+                        <p style="color: #6b7280; margin-bottom: 16px; font-size: 14px;">Uploaded: September 16, 2025</p>
+                        <p style="color: #6b7280; margin-bottom: 20px;">JPG • 1.8 MB</p>
+                        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn" style="background: #10b981; color: white; padding: 10px 20px; font-size: 14px;" onclick="viewDocument('license')">View Image</button>
+                            <button class="btn btn-secondary" style="padding: 10px 20px; font-size: 14px;" onclick="downloadDocument('license')">Download</button>
+                        </div>
+                    </div>
+                    
+                    <div class="document-card" style="border: 2px dashed #d1d5db; background: #f9fafb;">
+                        <div style="font-size: 48px; margin-bottom: 20px; color: #9ca3af;">📄</div>
+                        <h4 style="margin-bottom: 12px; color: #6b7280;">Additional Documents</h4>
+                        <p style="color: #9ca3af; margin-bottom: 20px;">No additional documents submitted</p>
+                        <button class="btn" style="background: #6b7280; color: white; padding: 10px 20px; font-size: 14px;" onclick="refreshDocuments()">Refresh from Portal</button>
+                    </div>
+                </div>
             </div>
 
             <div class="action-buttons hidden" id="admin-actions">
@@ -596,6 +653,7 @@
             backgroundSection: document.getElementById('background-checks-section'),
             statusSection: document.getElementById('status-section'),
             uploadSection: document.getElementById('upload-section'),
+            submittedDocsSection: document.getElementById('submitted-docs-section'),
             adminActions: document.getElementById('admin-actions'),
             backgroundOptions: document.getElementById('background-options'),
             uploadZone: document.getElementById('upload-zone'),
@@ -710,6 +768,7 @@
             elements.backgroundSection.classList.remove('hidden');
             elements.statusSection.classList.remove('hidden');
             elements.uploadSection.classList.remove('hidden');
+            elements.submittedDocsSection.classList.remove('hidden');
             elements.adminActions.classList.remove('hidden');
         }
 
@@ -747,7 +806,7 @@
             };
             
             elements.uploadedFiles.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 15px; padding: 20px; background: #f0fdf4; border: 2px solid #16a34a; border-radius: 10px; margin-top: 20px;">
+                <div class="uploaded-file">
                     <div style="color: #16a34a; font-size: 24px;">📄</div>
                     <div>
                         <div style="font-weight: 600; color: #15803d;">${file.name}</div>
@@ -789,6 +848,26 @@
         function generateReport() {
             saveForm();
             alert('Client report generated and ready for portal!');
+        }
+
+        function viewDocument(docType) {
+            if (docType === 'contract') {
+                alert('Opening rental agreement contract PDF...\n\nIn real implementation, this would:\n• Call SDK to retrieve contract document\n• Open PDF viewer modal or new tab\n• Display the signed rental agreement');
+            } else if (docType === 'license') {
+                alert('Opening driver\'s license image...\n\nIn real implementation, this would:\n• Call SDK to retrieve ID document\n• Open image viewer modal\n• Display the uploaded driver\'s license photo');
+            }
+        }
+
+        function downloadDocument(docType) {
+            if (docType === 'contract') {
+                alert('Downloading rental agreement...\n\nIn real implementation, this would:\n• Call SDK to get document download URL\n• Trigger browser download of PDF file');
+            } else if (docType === 'license') {
+                alert('Downloading driver\'s license...\n\nIn real implementation, this would:\n• Call SDK to get image download URL\n• Trigger browser download of image file');
+            }
+        }
+
+        function refreshDocuments() {
+            alert('Refreshing documents from portal...\n\nIn real implementation, this would:\n• Call SDK to fetch latest submitted documents\n• Update the submitted documents section\n• Show any newly uploaded files');
         }
 
         function saveAppState() {
